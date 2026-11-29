@@ -18,6 +18,7 @@ const mediaTypes = {
   '.webm': ['matroska', data => data.subarray(0, 4).equals(Buffer.from([26, 69, 223, 163]))],
 };
 const idPattern = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/;
+const auraPresets = ['off', 'volt'];
 let state;
 let changes = Promise.resolve();
 
@@ -26,10 +27,14 @@ export async function loadThemes() {
   try {
     const saved = JSON.parse(await readFile(stateFile, 'utf8'));
     const themes = saved.themes.filter(theme => idPattern.test(theme.id) && typeof theme.name === 'string');
-    state = { themes, active: themes.some(theme => theme.id === saved.active) ? saved.active : null };
+    state = {
+      themes,
+      active: themes.some(theme => theme.id === saved.active) ? saved.active : null,
+      aura: auraPresets.includes(saved.aura) ? saved.aura : 'off',
+    };
   } catch (error) {
     if (error.code !== 'ENOENT') throw error;
-    state = { themes: [], active: null };
+    state = { themes: [], active: null, aura: 'off' };
     await saveThemes(state);
   }
   return state;
@@ -57,8 +62,12 @@ export function changeTheme(command) {
   return run;
 }
 
-async function update({ action, id, file }) {
+async function update({ action, id, file, preset }) {
   switch (action) {
+    case 'aura':
+      if (!auraPresets.includes(preset)) throw new Error('Preset aura tidak dikenal.');
+      await saveThemes({ ...state, aura: preset });
+      break;
     case 'select':
       if (id !== null && !mediaPath(id)) throw new Error('Tema tidak ditemukan.');
       await saveThemes({ ...state, active: id });
@@ -67,6 +76,7 @@ async function update({ action, id, file }) {
       const path = mediaPath(id);
       if (!path) throw new Error('Tema tidak ditemukan.');
       await saveThemes({
+        ...state,
         themes: state.themes.filter(theme => theme.id !== id),
         active: state.active === id ? null : state.active,
       });
@@ -96,7 +106,7 @@ async function importTheme(file) {
     await stageUpload(file, original, validHeader);
     await transcode(original, output, format);
     const label = parse(file).name.trim().slice(0, 64) || 'Tema baru';
-    await saveThemes({ themes: [...state.themes, { id, name: label }], active: id });
+    await saveThemes({ ...state, themes: [...state.themes, { id, name: label }], active: id });
     saved = true;
   } finally {
     await rm(original, { force: true }).catch(() => {});

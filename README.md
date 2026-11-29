@@ -5,6 +5,7 @@ Tema OLED, wallpaper animasi, dan meter **TPS + konteks** untuk Google Antigravi
 | Fitur | Cara pakai |
 | --- | --- |
 | Wallpaper | Klik **Tema** di dekat **Settings**. Unggah, ganti, atau hapus GIF, MP4, dan WebM sampai **300 MB**. Klik **Minimalkan** untuk menutup panel tema. |
+| Efek Aura | Buka **Tema → Efek Aura** dan pilih **Volt** atau **Mati**. Bisa dipakai dengan atau tanpa wallpaper dan Prism. |
 | TPS dan konteks | Meter mengikuti percakapan aktif. **≈** menandai estimasi. **—** muncul saat metrik belum tersedia atau judul percakapan ambigu. |
 | Panel detail | Buka **TPS Monitor** dari panel plugin Antigravity. Dari chat Antigravity, Anda juga bisa meminta tautan `sidecar://wallpaper-agy-tps/tps_monitor/`. |
 | Mulai otomatis | Gunakan opsi instalasi saat login di bawah. Untuk memilih wallpaper, gunakan file media Anda sendiri. |
@@ -84,6 +85,10 @@ Untuk mematikan fitur ini, jalankan installer dengan `-NoAutoCompact` di Windows
 File sumber hingga **4K** dan **300 MB** diproses secara lokal. Kit menyimpan versi WebM hingga **3840 × 2160**, **120 detik**, dan **60 FPS**. Video diputar tanpa audio dan dijeda saat jendela chat tersembunyi. Untuk impor berikutnya, Anda dapat memilih batas `-MaxFps 30` atau `-MaxFps 120` di Windows. Di macOS gunakan `sh ./install-macos.sh --max-fps 30` atau `--max-fps 120`.
 
 FPS aktual bergantung pada file dan perangkat. Refresh rate layar seperti 240 Hz tetap mengikuti pengaturan layar sistem.
+
+## Efek Aura
+
+**Volt** menambahkan glow ungu elektrik dan semburan energi singkat di kolom chat. Saat tombol Stop bawaan muncul, garis cahaya menandakan respons sedang berjalan, bukan persentase progres. Pengaturan disimpan terpisah dari pilihan wallpaper, dan posisi maupun fungsi tombol asli tidak diubah. Jika **Reduce Motion** aktif di sistem, efek bergerak tidak ditampilkan. Untuk kembali ke tampilan lama, pilih **Mati** (pengaturan awal).
 
 ## Cara membuat pekerjaan AGY lebih cepat
 

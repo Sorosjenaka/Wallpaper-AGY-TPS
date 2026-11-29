@@ -38,6 +38,21 @@
   const tps = make('span');
   const context = make('span');
   meter.append(tps, context);
+  const aura = make('div', { class: 'aw-aura-fx', 'aria-hidden': 'true' });
+  const svg = (tag, attrs) => {
+    const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+    return node;
+  };
+  const crest = svg('svg', { viewBox: '0 0 220 85', class: 'aw-aura-crest', focusable: 'false' });
+  crest.append(
+    svg('path', { class: 'aw-aura-flame', d: 'M23 65Q43 61 53 47Q57 54 54 59Q73 54 76 38Q85 46 84 54Q97 50 101 29Q114 37 114 43Q132 31 129 14Q150 30 145 44Q160 42 160 30Q170 38 167 52Q179 48 183 37Q194 47 187 59Q199 59 207 54Q204 65 189 69Z' }),
+    svg('path', { class: 'aw-aura-flame-core', d: 'M55 66Q78 60 84 53Q86 61 96 57Q110 51 113 44Q122 51 119 54Q139 49 136 40Q153 47 150 56Q166 57 176 48Q177 58 170 61L190 65Z' }),
+    svg('path', { class: 'aw-aura-arc', d: 'M76 65C92 43 193 26 211 45C228 63 148 84 114 76' }),
+    svg('path', { class: 'aw-aura-arc aw-aura-arc-secondary', d: 'M91 75C116 87 214 68 213 52C213 43 180 43 171 46' }),
+    svg('path', { class: 'aw-aura-stars', d: 'M103 27l3 5-3 5-3-5z M155 11l2 4-2 4-2-4z M175 22l4 6-4 6-4-6z M196 31l2 3-2 3-2-3z M60 41l2 3-2 3-2-3z M123 20l1 3-1 3-1-3z M193 73l2 3-2 3-2-3z' }),
+  );
+  aura.append(crest, make('span', { class: 'aw-aura-rail' }));
   const controls = make('div', { id: 'agy-wallpaper-controls', hidden: '' });
   const dialog = make('dialog', { 'aria-labelledby': 'agy-wallpaper-title' });
   const title = make('h2', { id: 'agy-wallpaper-title' }, 'Tema wallpaper');
@@ -60,9 +75,21 @@
   const disable = button('Matikan wallpaper', () => send({ action: 'select', id: null }), 'aw-neutral');
   const header = make('div', { class: 'aw-header' });
   const footer = make('div', { class: 'aw-footer' });
+  const auraRow = make('div', { class: 'aw-aura-picker' });
+  const auraLabel = make('label', { for: 'agy-aura-preset' }, 'Efek Aura');
+  const auraSelect = make('select', { id: 'agy-aura-preset' });
+  for (const [value, label] of [['off', 'Mati'], ['volt', 'Volt · Ungu listrik']]) {
+    auraSelect.append(make('option', { value }, label));
+  }
+  auraSelect.addEventListener('change', event => {
+    if (!event.isTrusted) return;
+    if (pending) auraSelect.value = state.aura || 'off';
+    else send({ action: 'aura', preset: auraSelect.value });
+  });
+  auraRow.append(auraLabel, auraSelect);
   header.append(title, close);
   footer.append(upload, disable);
-  dialog.append(header, list, footer, hint, status, picker);
+  dialog.append(header, list, footer, hint, auraRow, status, picker);
   controls.append(open, dialog);
   document.body.append(controls);
   dialog.addEventListener('close', () => {
@@ -124,6 +151,8 @@
     }
     upload.disabled = pending;
     disable.disabled = pending || state.active === null;
+    // Keep focus on the select while an Aura save is pending.
+    if (!pending) auraSelect.value = state.aura || 'off';
   }
 
   function locateDock() {
@@ -158,6 +187,7 @@
     );
     if (composer !== nextComposer || meter.parentElement !== nextComposer) {
       composer?.classList.remove('aw-composer-anchor');
+      composer?.removeAttribute('data-aw-aura');
       composer = nextComposer;
       if (composer) {
         if (getComputedStyle(composer).position === 'static') composer.classList.add('aw-composer-anchor');
@@ -165,6 +195,14 @@
       } else {
         meter.remove();
       }
+    }
+    const preset = state.aura;
+    if (composer && preset === 'volt') {
+      if (composer.dataset.awAura !== preset) composer.dataset.awAura = preset;
+      if (aura.parentElement !== composer) composer.append(aura);
+    } else {
+      composer?.removeAttribute('data-aw-aura');
+      aura.remove();
     }
     meter.hidden = Boolean(composer?.querySelector(
       ':is(#ag-prism-pulse-bar, #ag-pulse-status-bar, [data-ag-prism-pulse-bar]):not([hidden], [data-layout="blocked"], [data-ag-prism-hidden="1"])',
@@ -292,6 +330,8 @@
       layer.remove();
       controls.remove();
       meter.remove();
+      aura.remove();
+      composer?.removeAttribute('data-aw-aura');
       composer?.classList.remove('aw-composer-anchor');
       dock?.classList.remove('aw-settings-for-theme');
       sidebarDock?.classList.remove('aw-theme-sidebar');

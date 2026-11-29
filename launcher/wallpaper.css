@@ -154,3 +154,126 @@
 #agy-wallpaper-controls .aw-hint,
 #agy-wallpaper-controls .aw-status { margin: 8px 0 0; }
 #agy-wallpaper-controls .aw-status:empty { display: none; }
+
+#agy-wallpaper-controls .aw-aura-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--aw-border);
+}
+
+#agy-aura-preset {
+  color-scheme: dark;
+  max-width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border: 1px solid var(--aw-border);
+  border-radius: 7px;
+  background: var(--aw-surface);
+  color: var(--aw-foreground);
+  font: inherit;
+  cursor: pointer;
+}
+
+#agy-aura-preset:focus-visible { outline: 2px solid var(--aw-primary); outline-offset: 2px; }
+
+/* Aura only paints over known composer controls. No replacement buttons or simulated progress. */
+[data-aw-aura="volt"] {
+  --aw-aura-hot: #bc58ff;
+  --aw-aura-core: #91efff;
+  --aw-aura-edge: #8d7eff;
+  --aw-aura-light: #f5ebff;
+}
+
+[data-aw-aura] > .aw-aura-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 1px solid color-mix(in srgb, var(--aw-aura-edge) 52%, transparent);
+  border-radius: 13px;
+  pointer-events: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+[data-aw-aura]:focus-within > .aw-aura-fx {
+  border-color: var(--aw-aura-hot);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--aw-aura-hot) 38%, transparent);
+}
+
+[data-aw-aura] :is([data-testid="input-send-button"], [data-testid="send-button"]):not(:disabled, [aria-disabled="true"]):is(:hover, :focus-visible),
+[data-aw-aura] :is([data-testid="input-cancel-button"], [data-testid="stop-generation-button"]):not(:disabled, [aria-disabled="true"]) {
+  box-shadow: 0 0 0 1px var(--aw-aura-edge), 0 0 12px var(--aw-aura-hot);
+}
+
+.aw-aura-crest {
+  position: absolute;
+  inset: auto -5px calc(100% - 13px) auto;
+  width: min(46%, 210px);
+  height: auto;
+  overflow: visible;
+  opacity: 0;
+  transform-origin: 86% 76%;
+}
+
+.aw-aura-flame { fill: var(--aw-aura-hot); filter: drop-shadow(0 0 6px var(--aw-aura-hot)); }
+.aw-aura-flame-core { fill: var(--aw-aura-core); filter: drop-shadow(0 0 4px var(--aw-aura-core)); }
+.aw-aura-stars { fill: var(--aw-aura-light); }
+.aw-aura-arc { fill: none; stroke: var(--aw-aura-light); stroke-width: 1.6; stroke-linecap: round; }
+.aw-aura-arc-secondary { stroke: var(--aw-aura-edge); }
+
+.aw-aura-rail {
+  position: absolute;
+  inset: auto 12px -1px;
+  height: 2px;
+  border-radius: 999px;
+  overflow: hidden;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--aw-aura-hot) 32%, var(--aw-aura-core), transparent);
+}
+
+.aw-aura-rail::after {
+  content: '';
+  display: block;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--aw-aura-light), transparent);
+  opacity: 0;
+}
+
+[data-aw-aura]:focus-within .aw-aura-crest { animation: aw-aura-ignite 580ms ease-out; }
+
+/* Legacy and current AGY test IDs; the native stop control is the activity signal. */
+[data-aw-aura]:has(:is([data-testid="input-cancel-button"], [data-testid="stop-generation-button"]):not([hidden], [aria-hidden="true"], [aria-disabled="true"], :disabled, .hidden)) {
+  > .aw-aura-fx { border-color: var(--aw-aura-hot); box-shadow: 0 0 18px color-mix(in srgb, var(--aw-aura-hot) 48%, transparent); }
+  .aw-aura-crest { opacity: .8; animation: aw-aura-burst 650ms cubic-bezier(.15,.65,.25,1); }
+  .aw-aura-rail { opacity: 1; }
+  .aw-aura-rail::after { animation: aw-aura-sweep 850ms ease-out; }
+}
+
+@keyframes aw-aura-ignite {
+  0% { opacity: 0; transform: translate(-10px, 3px) scale(.86); }
+  30% { opacity: .8; }
+  100% { opacity: 0; transform: translate(4px, -5px) scale(1); }
+}
+
+@keyframes aw-aura-burst {
+  0% { opacity: 0; transform: translate(-18px, 7px) scale(.76); }
+  36% { opacity: 1; transform: translate(1px, -4px) scale(1.08); }
+  100% { opacity: .8; transform: none; }
+}
+
+@keyframes aw-aura-sweep {
+  from { opacity: 1; transform: translateX(-100%); }
+  75% { opacity: 1; }
+  to { opacity: 0; transform: translateX(340%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-aw-aura] > .aw-aura-fx { transition: none; }
+  [data-aw-aura] .aw-aura-crest { animation: none !important; }
+  [data-aw-aura] .aw-aura-rail::after { display: none; }
+}

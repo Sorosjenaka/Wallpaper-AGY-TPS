@@ -4,6 +4,7 @@ param(
     [switch]$Uninstall,
     [switch]$WithPrism,
     [switch]$WithoutPrism,
+    [switch]$PrismClassic,
     [switch]$AutoCompact,
     [switch]$NoAutoCompact,
     [ValidateSet(30, 60, 120)][int]$MaxFps,
@@ -42,6 +43,7 @@ if ($AntigravityPath) { $setupArgs += @('--app-path', $AntigravityPath) }
 if ($MaxFps) { $setupArgs += @('--max-fps', [string]$MaxFps) }
 if ($WithPrism) { $setupArgs += '--with-prism' }
 if ($WithoutPrism) { $setupArgs += '--without-prism' }
+if ($PrismClassic) { $setupArgs += '--prism-classic' }
 if ($AutoCompact) { $setupArgs += '--auto-compact' }
 if ($NoAutoCompact) { $setupArgs += '--no-auto-compact' }
 & $node $setup @setupArgs

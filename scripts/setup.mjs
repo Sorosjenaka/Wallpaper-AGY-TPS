@@ -18,7 +18,7 @@ const { positionals: [action], values } = parseArgs({
   allowPositionals: true,
   options: {
     'app-path': { type: 'string' }, 'ffmpeg-path': { type: 'string' }, 'max-fps': { type: 'string' },
-    'with-prism': { type: 'boolean' }, 'without-prism': { type: 'boolean' },
+    'with-prism': { type: 'boolean' }, 'without-prism': { type: 'boolean' }, 'prism-classic': { type: 'boolean' },
     'auto-compact': { type: 'boolean' }, 'no-auto-compact': { type: 'boolean' },
   },
 });
@@ -126,8 +126,10 @@ async function main() {
     throw new Error('Executable dari --app-path tidak ditemukan.');
   }
   const previous = readSettings();
-  if (values['with-prism'] && values['without-prism']) throw new Error('Pilih satu mode Prism.');
-  const prism = !values['without-prism'] && (values['with-prism'] || previous.prism === true);
+  const classic = values['prism-classic'] === true;
+  const enablePrism = classic || values['with-prism'];
+  if (enablePrism && values['without-prism']) throw new Error('Pilih satu mode Prism.');
+  const prism = !values['without-prism'] && (enablePrism || previous.prism === true);
   if (values['auto-compact'] && (!prism || values['no-auto-compact'])) {
     throw new Error('Auto-compact perlu mode Prism dan satu pilihan auto-compact.');
   }
@@ -151,7 +153,7 @@ async function main() {
   let activeConfig = config;
   if (prism) {
     await backupHostConfig();
-    await installPrism(repo, configDir, kitFolder);
+    await installPrism(repo, configDir, kitFolder, { classic });
     activeConfig = await readJson(configPath, {});
     activeConfig.plugins ??= {};
     activeConfig.plugins[prismName] = { ...activeConfig.plugins[prismName], enabled: true };
